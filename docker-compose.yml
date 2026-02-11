@@ -1,0 +1,36 @@
+services:
+  db:
+    image: mysql:8.0
+    environment:
+      MYSQL_ROOT_PASSWORD: secret
+      MYSQL_DATABASE: kart
+    ports:
+      - "3306:3306"
+    volumes:
+      - dbdata:/var/lib/mysql
+
+  redis:
+      image: redislabs/rebloom
+      ports:
+        - "6379:6379"
+
+  api-dev:
+    build:
+      context: .
+      target: dev
+    environment:
+      RUNNING_IN_DOCKER: true
+    ports:
+      - "8080:8080"
+    volumes:
+      - .:/app
+    depends_on:
+      - db
+      - redis
+    profiles:
+      - dev
+    command: air
+
+volumes:
+  dbdata:
+  redis-data:
